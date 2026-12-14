@@ -1,0 +1,21 @@
+Timestamp,Direction,Event,Packet,Packet_Bytes,DATA,DATA_Bytes,Latency_ms
+2026-12-14 19:08:23,NODE1_TO_NODE2,TX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Hiiii,43,Hiiii,5,
+2026-12-14 19:08:23,NODE1_TO_NODE2,RX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Hiiii,43,Hiiii,5,80.67949999986013
+2026-12-14 19:08:33,NODE1_TO_NODE2,TX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Jririiee,46,Jririiee,8,
+2026-12-14 19:08:33,NODE1_TO_NODE2,RX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Jririiee,46,Jririiee,8,86.53099999992264
+2026-12-14 19:08:35,NODE1_TO_NODE2,TX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Jeueuee,45,Jeueuee,7,
+2026-12-14 19:08:35,NODE1_TO_NODE2,RX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Jeueuee,45,Jeueuee,7,81.78490000000238
+2026-12-14 19:08:37,NODE1_TO_NODE2,TX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Hsheueje,46,Hsheueje,8,
+2026-12-14 19:08:37,NODE1_TO_NODE2,RX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Hsheueje,46,Hsheueje,8,86.14799999986644
+2026-12-14 19:08:40,NODE1_TO_NODE2,TX,"TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:,amajjss",46,",amajjss",8,
+2026-12-14 19:08:40,NODE1_TO_NODE2,RX,"TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:,amajjss",46,",amajjss",8,85.9083999998802
+2026-12-14 19:08:42,NODE1_TO_NODE2,TX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Jsjejeje,46,Jsjejeje,8,
+2026-12-14 19:08:42,NODE1_TO_NODE2,RX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Jsjejeje,46,Jsjejeje,8,85.85210000001098
+2026-12-14 19:08:44,NODE1_TO_NODE2,TX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Hsjsjsjsjsjs,50,Hsjsjsjsjsjs,12,
+2026-12-14 19:08:44,NODE1_TO_NODE2,RX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Hsjsjsjsjsjs,50,Hsjsjsjsjsjs,12,90.08640000001833
+2026-12-14 19:08:53,NODE2_TO_NODE1,TX,TO:NODE_01|FROM:NODE_02|TYPE:TXT|DATA:Hshzbsjsbsbsbsbn,54,Hshzbsjsbsbsbsbn,16,
+2026-12-14 19:08:53,NODE2_TO_NODE1,RX,TO:NODE_01|FROM:NODE_02|TYPE:TXT|DATA:Hshzbsjsbsbsbsbn,54,Hshzbsjsbsbsbsbn,16,92.8011000000879
+2026-12-14 19:09:11,NODE1_TO_NODE2,TX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Huuuii gyvjbjoi uvug79g7g6f gug8j8j7tf drujm njbud5scyv jyf5ddtfjb jbigyfd5c bgyftxrxyvunomobtcyvibib,139,Huuuii gyvjbjoi uvug79g7g6f gug8j8j7tf drujm njbud5scyv jyf5ddtfjb jbigyfd5c bgyftxrxyvunomobtcyvibib,101,
+2026-12-14 19:09:11,NODE1_TO_NODE2,RX,TO:NODE_02|FROM:NODE_01|TYPE:TXT|DATA:Huuuii gyvjbjoi uvug79g7g6f gug8j8j7tf drujm njbud5scyv jyf5ddtfjb jbigyfd5c bgyftxrxyvunomobtcyvibib,139,Huuuii gyvjbjoi uvug79g7g6f gug8j8j7tf drujm njbud5scyv jyf5ddtfjb jbigyfd5c bgyftxrxyvunomobtcyvibib,101,151.89159999999902
+2026-12-14 19:09:21,NODE2_TO_NODE1,TX,TO:NODE_01|FROM:NODE_02|TYPE:TXT|DATA:Jwhshsjjshsbsibsbwjsbjsjxbsjjdhxjejxbdjifjdhdjdkdjjxsjsjjdndkejdhdhksjdbxjejdbjdjejdhdjejjdjdjjdjdjsjdjdjjejxjejdjjdjdhdjhddjdhjdjfhhdjxhdhdjhdhdhdhdhhdhdhdhdhhfhdjdjdjjdjdjdjfjjfhfjhfhrjdhfhhfhfhfuhfhfhfhhfhfhdhfhhfhfhdhfhhdhfh,266,Jwhshsjjshsbsibsbwjsbjsjxbsjjdhxjejxbdjifjdhdjdkdjjxsjsjjdndkejdhdhksjdbxjejdbjdjejdhdjejjdjdjjdjdjsjdjdjjejxjejdjjdjdhdjhddjdhjdjfhhdjxhdhdjhdhdhdhdhhdhdhdhdhhfhdjdjdjjdjdjdjfjjfhfjhfhrjdhfhhfhfhfuhfhfhfhhfhfhdhfhhfhfhdhfhhdhfh,228,
+2026-12-14 19:09:22,NODE2_TO_NODE1,RX,TO:NODE_01|FROM:NODE_02|TYPE:TXT|DATA:Jwhshsjjshsbsibsbwjsbjsjxbsjjdhxjejxbdjifjdhdjdkdjjxsjsjjdndkejdhdhksjdbxjejdbjdjejdhdjejjdjdjjdjdjsjdjdjjejxjejdjjdjdhdjhddjdhjdjfhhdjxhdhdjhdhdhdhdhhdhdhdhdhhfhdjdjdjjdjdjdjfjjfhfjhfhrjdhfhhfhfhfuhfhfhfhhfhfhdhfhhfhfhdhfhhdhfh,266,Jwhshsjjshsbsibsbwjsbjsjxbsjjdhxjejxbdjifjdhdjdkdjjxsjsjjdndkejdhdhksjdbxjejdbjdjejdhdjejjdjdjjdjdjsjdjdjjejxjejdjjdjdhdjhddjdhjdjfhhdjxhdhdjhdhdhdhdhhdhdhdhdhhfhdjdjdjjdjdjdjfjjfhfjhfhrjdhfhhfhfhfuhfhfhfhhfhfhdhfhhfhfhdhfhhdhfh,228,149.3305000003602
