@@ -104,7 +104,9 @@ def calculate_actual_metrics(rows):
         if timestamp:
             event_times.append(timestamp)
 
-        key = (direction, packet)
+        # Packet fields identify the endpoints; COM-derived direction labels
+        # can differ if the configured port-to-node mapping is wrong.
+        key = packet
 
         latency_text = row.get("Latency_ms")
         if latency_text and str(latency_text).strip():

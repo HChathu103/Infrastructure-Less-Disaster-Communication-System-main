@@ -198,6 +198,7 @@ Set a unique node identity and Wi-Fi SSID per ESP32 board before flashing:
 
 3. Avoid COM Port Conflicts:
    - Close the Arduino IDE Serial Monitors before starting [`telemetry/Monitor.py`](telemetry/Monitor.py). Only one application can own each COM port.
+   - The monitor prints each port connection attempt and retries failed connections every 2 seconds. If a node does not connect, verify its COM-port assignment and close any other app using that port.
 
 4. Run the Telemetry Analyzer:
    - Install the serial dependency:
@@ -259,7 +260,7 @@ The `telemetry/livedashboard.py` local web dashboard reads hardware serial event
 The dashboard server listens on port `8000` on the computer's network interfaces. If Windows Firewall prompts you, allow Python on **Private networks**. If the page cannot be reached, check that both devices are on the same network and that the firewall allows inbound TCP traffic on port `8000` for the Private profile. Keep the computer awake and the dashboard process running while viewing it. This exposes the dashboard to devices on the local network; do not create a public port-forward to the internet.
 
 - The dashboard refreshes every 3 seconds, keeps the newest 50 hardware events visible, and adds chart points only when the plotted metrics change. Its hardware and simulation metrics are cumulative over the CSV data, so a perfectly flat PDR line can be expected when every packet succeeds.
-- TX and RX packet totals count serial rows marked `TX` or `RX` independently of the direction label. `Monitor.py` matches by exact packet text; `proposedsystem.py` and the dashboard calculate delivery metrics only for recognized direction labels and pair by direction plus exact packet text. Direction labels depend on the configured COM-port-to-node mapping.
+- TX and RX packet totals count serial rows marked `TX` or `RX` independently of the direction label. `Monitor.py` matches packets after normalizing header spacing and case; `proposedsystem.py` and the dashboard pair by exact packet text. Packets include their `FROM` and `TO` endpoints, so a COM-port direction-label mismatch does not prevent matching. Direction labels still depend on the configured COM-port-to-node mapping.
 - Non-finite numeric values in telemetry CSV files are treated as zero so they do not prevent dashboard data from loading.
 - If the dashboard API encounters an error, the page displays the error instead of failing while reading unavailable metrics.
 - The dashboard loads Chart.js from jsDelivr, so the browser needs internet access to load the charting library even when the dashboard itself is served locally.

@@ -175,7 +175,7 @@ sim_stats = {
     for item in SCENARIOS
 }
 
-# Match actual serial TX/RX events by exact direction and packet text.
+# Packet fields identify endpoints, so match events by exact packet text.
 pending_actual_tx = defaultdict(deque)
 pending_actual_rx = defaultdict(deque)
 
@@ -237,7 +237,7 @@ def record_simulation_for_tx(timestamp, direction, packet):
         if result["simulated_rx"]:
             stats["latencies"].append(result["latency_ms"])
 
-        pending_simulation[mode][(direction, packet)].append(result)
+        pending_simulation[mode][packet].append(result)
 
         output_writer.writerow({
             "Host_Timestamp": timestamp,
@@ -286,7 +286,7 @@ def process_csv_event(row):
         except ValueError:
             pass
 
-    key = (direction, packet)
+    key = packet
 
     if event == "TX":
         # Handle the uncommon case where the host logger observed RX

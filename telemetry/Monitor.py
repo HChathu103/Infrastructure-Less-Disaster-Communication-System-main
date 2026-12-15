@@ -12,7 +12,7 @@ from pathlib import Path
 # ==========================================
 
 NODE1_PORT = "COM6"
-NODE2_PORT = "COM8"
+NODE2_PORT = "COM7"
 
 BAUD_RATE = 115200
 REPORT_INTERVAL = 2
@@ -54,25 +54,8 @@ pending_rx = defaultdict(deque)
 # CSV FILE
 # ==========================================
 
-csv_file = open(
-    CSV_FILENAME,
-    "w",
-    newline="",
-    encoding="utf-8"
-)
-
-writer = csv.writer(csv_file)
-
-writer.writerow([
-    "Timestamp",
-    "Direction",
-    "Event",
-    "Packet",
-    "Packet_Bytes",
-    "DATA",
-    "DATA_Bytes",
-    "Latency_ms"
-])
+csv_file = None
+writer = None
 
 # ==========================================
 # EXTRACT DATA FIELD
@@ -92,6 +75,67 @@ def extract_data(packet):
 # PACKET PROCESSING
 # ==========================================
 
+def parse_serial_event(line):
+
+    matches = [
+        match
+        for match in re.finditer(
+            r"\b(TX|RX)\s*(->|<-)\s*",
+            line,
+            flags=re.IGNORECASE
+        )
+        if (match.group(1).upper() == "TX" and match.group(2) == "->")
+        or (match.group(1).upper() == "RX" and match.group(2) == "<-")
+    ]
+
+    if not matches:
+        return None
+
+    match = min(matches, key=lambda candidate: candidate.start())
+    return match.group(1).upper(), line[match.end():].strip()
+
+
+def packet_key(packet):
+
+    match = re.fullmatch(
+        r"\s*TO\s*:\s*([^|]+)\|\s*FROM\s*:\s*([^|]+)"
+        r"\|\s*TYPE\s*:\s*([^|]+)\|\s*DATA\s*:(.*)",
+        packet.strip(),
+        flags=re.IGNORECASE
+    )
+
+    if not match:
+        return packet.strip()
+
+    destination, source, message_type, data = match.groups()
+    return (
+        destination.strip().upper(),
+        source.strip().upper(),
+        message_type.strip().upper(),
+        data,
+    )
+
+
+def packet_direction(packet):
+
+    node_names = {
+        "NODE_01": "NODE1",
+        "NODE_02": "NODE2",
+    }
+
+    source = re.search(r"(?:^|\|)FROM:([^|]+)", packet)
+    destination = re.search(r"(?:^|\|)TO:([^|]+)", packet)
+
+    if source and destination:
+        source_name = node_names.get(source.group(1).strip())
+        destination_name = node_names.get(destination.group(1).strip())
+
+        if source_name and destination_name and source_name != destination_name:
+            return f"{source_name}_TO_{destination_name}"
+
+    return None
+
+
 def process_packet(port_name, line):
 
     global tx_count, rx_count
@@ -108,43 +152,29 @@ def process_packet(port_name, line):
         "%Y-%m-%d %H:%M:%S"
     )
 
-    # Identify TX and RX events
-
-    if "TX -> " in line:
-
-        event = "TX"
-        packet = line.split("TX -> ", 1)[1].strip()
-
-    elif "RX <- " in line:
-
-        event = "RX"
-        packet = line.split("RX <- ", 1)[1].strip()
-
-    else:
+    parsed_event = parse_serial_event(line)
+    if parsed_event is None:
         return
+
+    event, packet = parsed_event
 
     # ======================================
     # DETERMINE COMMUNICATION DIRECTION
     # ======================================
 
-    if port_name == "NODE1" and event == "TX":
+    direction = packet_direction(packet)
 
-        direction = "NODE1_TO_NODE2"
-
-    elif port_name == "NODE2" and event == "RX":
-
-        direction = "NODE1_TO_NODE2"
-
-    elif port_name == "NODE2" and event == "TX":
-
-        direction = "NODE2_TO_NODE1"
-
-    elif port_name == "NODE1" and event == "RX":
-
-        direction = "NODE2_TO_NODE1"
-
-    else:
-        return
+    if direction is None:
+        if port_name == "NODE1" and event == "TX":
+            direction = "NODE1_TO_NODE2"
+        elif port_name == "NODE2" and event == "RX":
+            direction = "NODE1_TO_NODE2"
+        elif port_name == "NODE2" and event == "TX":
+            direction = "NODE2_TO_NODE1"
+        elif port_name == "NODE1" and event == "RX":
+            direction = "NODE2_TO_NODE1"
+        else:
+            direction = "UNKNOWN"
 
     data = extract_data(packet)
 
@@ -166,7 +196,7 @@ def process_packet(port_name, line):
 
             # The packet contains its own FROM/TO fields. Use it as the
             # identity so a COM-port direction label cannot prevent a match.
-            key = packet
+            key = packet_key(packet)
 
             if pending_rx[key]:
 
@@ -217,7 +247,7 @@ def process_packet(port_name, line):
 
             previous_rx_time = now
 
-            key = packet
+            key = packet_key(packet)
 
             if pending_tx[key]:
 
@@ -281,49 +311,56 @@ def process_packet(port_name, line):
 
 def monitor_serial(port, name):
 
-    ser = None
+    print(f"{name} connecting on {port}...", flush=True)
 
-    try:
+    while not stop_event.is_set():
 
-        ser = serial.Serial(
-            port,
-            BAUD_RATE,
-            timeout=0.2
-        )
+        ser = None
 
-        print(f"{name} connected on {port}")
+        try:
 
-        # Allow ESP32 time to restart after serial opening
+            ser = serial.Serial(
+                port,
+                BAUD_RATE,
+                timeout=0.2
+            )
 
-        time.sleep(2)
+            print(f"{name} connected on {port}", flush=True)
 
-        while not stop_event.is_set():
+            # Allow ESP32 time to restart after serial opening
 
-            raw = ser.readline()
+            if stop_event.wait(2):
+                break
 
-            if raw:
+            while not stop_event.is_set():
 
-                line = raw.decode(
-                    "utf-8",
-                    errors="replace"
-                ).strip()
+                raw = ser.readline()
 
-                if line:
+                if raw:
 
-                    process_packet(name, line)
+                    line = raw.decode(
+                        "utf-8",
+                        errors="replace"
+                    ).strip()
 
-    except serial.SerialException as error:
+                    if line:
+                        process_packet(name, line)
 
-        print(f"{name} connection error: {error}")
+        except serial.SerialException as error:
 
-    except Exception as error:
+            print(
+                f"{name} connection error on {port}: {error}. "
+                "Retrying in 2 seconds.",
+                flush=True
+            )
 
-        print(f"{name} monitoring error: {error}")
+        finally:
 
-    finally:
+            if ser and ser.is_open:
+                ser.close()
 
-        if ser and ser.is_open:
-            ser.close()
+        if not stop_event.is_set():
+            stop_event.wait(2)
 
 
 # ==========================================
@@ -453,45 +490,70 @@ def show_statistics():
 # MAIN PROGRAM
 # ==========================================
 
-thread1 = threading.Thread(
-    target=monitor_serial,
-    args=(NODE1_PORT, "NODE1"),
-    daemon=True
-)
+def main():
 
-thread2 = threading.Thread(
-    target=monitor_serial,
-    args=(NODE2_PORT, "NODE2"),
-    daemon=True
-)
+    global csv_file, writer
 
-stats_thread = threading.Thread(
-    target=show_statistics,
-    daemon=True
-)
+    csv_file = open(
+        CSV_FILENAME,
+        "w",
+        newline="",
+        encoding="utf-8"
+    )
 
-thread1.start()
-thread2.start()
-stats_thread.start()
+    writer = csv.writer(csv_file)
 
-print("\nHC-12 monitoring started.")
-print("Press CTRL+C to stop.\n")
+    writer.writerow([
+        "Timestamp",
+        "Direction",
+        "Event",
+        "Packet",
+        "Packet_Bytes",
+        "DATA",
+        "DATA_Bytes",
+        "Latency_ms"
+    ])
+    csv_file.flush()
 
-try:
+    thread1 = threading.Thread(
+        target=monitor_serial,
+        args=(NODE1_PORT, "NODE1"),
+        daemon=True
+    )
 
-    while True:
-        time.sleep(1)
+    thread2 = threading.Thread(
+        target=monitor_serial,
+        args=(NODE2_PORT, "NODE2"),
+        daemon=True
+    )
 
-except KeyboardInterrupt:
+    stats_thread = threading.Thread(
+        target=show_statistics,
+        daemon=True
+    )
 
-    print("\nMonitoring stopped.")
+    thread1.start()
+    thread2.start()
+    stats_thread.start()
 
-    stop_event.set()
+    print("\nHC-12 monitoring started.")
+    print("Press CTRL+C to stop.\n")
 
-    time.sleep(0.5)
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nMonitoring stopped.")
+    finally:
+        stop_event.set()
+        time.sleep(0.5)
 
-    with lock:
-        csv_file.flush()
-        csv_file.close()
+        with lock:
+            csv_file.flush()
+            csv_file.close()
 
-    print(f"Communication data saved to {CSV_FILENAME}")
+        print(f"Communication data saved to {CSV_FILENAME}")
+
+
+if __name__ == "__main__":
+    main()
