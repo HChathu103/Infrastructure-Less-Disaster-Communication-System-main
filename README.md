@@ -185,6 +185,7 @@ Set a unique node identity and Wi-Fi SSID per ESP32 board before flashing:
 - AP_SSID (e.g., "Mesh_Node01", "Mesh_Node02")
 - AP_PASS (e.g., "12345678")
 
+Hardware Diagram : ![Hardware Diagram](Image/Hardware_Diagram.png)
 
 ## WORKFLOW: ARDUINO IDE FLASHING & VS CODE PYTHON MONITORING
 
