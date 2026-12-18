@@ -178,14 +178,14 @@ ESP32 to HC-12 Connections:
 - HC-12 GND: Common GND with ESP32.
 - HC-12 TXD: ESP32 RX_PIN (e.g., GPIO 19 in the reference config).
 - HC-12 RXD: ESP32 TX_PIN (e.g., GPIO 18 in the reference config).
-
+![Hardware Diagram](Image/Hardware_Diagram.png)
 Node Configuration in Firmware:
 Set a unique node identity and Wi-Fi SSID per ESP32 board before flashing:
 - MY_NODE_ID (e.g., "NODE_01", "NODE_02")
 - AP_SSID (e.g., "Mesh_Node01", "Mesh_Node02")
 - AP_PASS (e.g., "12345678")
 
-Hardware Diagram : ![Hardware Diagram](Image/Hardware_Diagram.png)
+Hardware Diagram : (Image/Hardware_Diagram.png)
 
 ## WORKFLOW: ARDUINO IDE FLASHING & VS CODE PYTHON MONITORING
 
